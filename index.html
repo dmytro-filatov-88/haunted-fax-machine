@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Haunted Fax Machine — PANAFAX-95 Spectral Terminal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2318191e'/%3E%3Crect x='10' y='22' width='44' height='26' rx='4' fill='%23d8ceb8' stroke='%23998d75' stroke-width='2'/%3E%3Crect x='18' y='10' width='28' height='14' fill='%23f5f1e6' stroke='%23887e6b' stroke-width='2'/%3E%3Crect x='16' y='27' width='18' height='8' rx='1.5' fill='%231b3522'/%3E%3Cpath d='M18 44h28v13l-4-2-4 2-4-2-4 2-4-2-4 2-4-2z' fill='%23fbf8ee' stroke='%23887e6b' stroke-width='1.5'/%3E%3Ccircle cx='46' cy='31' r='2.5' fill='%23ff3b30'/%3E%3Cpath d='M25 49c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5v4l-1.5-1-1.5 1-1-1-1 1-1.5-1-1.5 1z' fill='%23222'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-desk: #111216;
+      --bg-desk-2: #191b22;
+      --beige-light: #e5dec9;
+      --beige-mid: #d3c9ae;
+      --beige-dark: #b3a78a;
+      --beige-shadow: #857a62;
+      --plastic-dark: #2a2824;
+      --lcd-bg: #1c3a24;
+      --lcd-glow: #78ff96;
+      --lcd-dim: #2b5c37;
+      --led-red: #ff3838;
+      --led-amber: #ffb020;
+      --led-green: #38ff7a;
+      --paper-bg: #f6f2e4;
+      --paper-edge: #d8d1be;
+      --ink: #191a1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(72, 118, 86, 0.14) 0%, transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #12141a 0%, #0a0b0e 100%);
+      color: #e2dfd5;
+      font-family: "Courier New", Courier, monospace;
+      overflow-x: hidden;
+    }
+
+    body.haunted-surge {
+      animation: surgeShake 0.18s infinite;
+    }
+
+    body.haunted-surge::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 40%, rgba(255, 40, 40, 0.16) 100%);
+      z-index: 999;
+    }
+
+    @keyframes surgeShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1.5px, 1px); }
+      50% { transform: translate(1.5px, -1px); }
+      75% { transform: translate(-1px, -1px); }
+    }
+
+    .desk {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(25, 27, 34, 0.8);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #a4b8a8;
+      letter-spacing: 0.08em;
+      font-weight: bold;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lcd-glow);
+      box-shadow: 0 0 8px var(--lcd-glow);
+      animation: pulseSlow 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: #252832;
+      color: #d9d6ca;
+      border: 1px solid #3c4150;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .btn-mini:hover { background: #313542; }
+    .btn-mini:active { transform: translateY(1px); }
+    .btn-mini.active {
+      background: #1b3d25;
+      border-color: #4bd872;
+      color: #9cffb4;
+    }
+    .btn-mini.danger {
+      border-color: #6b2b2b;
+      color: #ff9c9c;
+    }
+    .btn-mini.danger:hover { background: #3c1f22; }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #9ba39e;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      width: 74px;
+      accent-color: #61d97f;
+      cursor: pointer;
+    }
+
+    /* Fax machine assembly */
+    .machine-stage {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Upper Blank Paper Input Tray */
+    .feed-tray {
+      width: 68%;
+      max-width: 440px;
+      height: 116px;
+      background: linear-gradient(180deg, #988e76 0%, #b7ac91 100%);
+      border: 2px solid #6e6552;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0 24px;
+      box-shadow: inset 0 8px 18px rgba(0,0,0,0.35);
+      z-index: 2;
+    }
+
+    .tray-guide {
+      position: absolute;
+      bottom: 0;
+      width: 18px;
+      height: 76px;
+      background: #4b4539;
+      border-radius: 3px 3px 0 0;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);
+    }
+    .tray-guide.left { left: 16px; }
+    .tray-guide.right { right: 16px; }
+
+    .blank-stack {
+      position: relative;
+      width: 84%;
+      height: 92px;
+      background: #e9e4d5;
+      border: 1px solid #bbb39e;
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      box-shadow: 0 -2px 0 #d5ceba, 0 -4px 0 #c7bfa8, 0 4px 12px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      touch-action: none;
+    }
+
+    .blank-stack:hover {
+      transform: translateY(-4px);
+    }
+
+    .blank-stack.dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+
+    .blank-stack.feeding {
+      animation: feedSlide 0.55s ease-in forwards;
+    }
+
+    @keyframes feedSlide {
+      0% { transform: translateY(0) scaleY(1); opacity: 1; }
+      100% { transform: translateY(72px) scaleY(0.3); opacity: 0.2; }
+    }
+
+    .blank-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #6a6354;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 0 8px;
+      pointer-events: none;
+    }
+
+    .blank-sub {
+      font-size: 10px;
+      color: #8b8372;
+      margin-top: 4px;
+      pointer-events: none;
+    }
+
+    /* Main Beige Chassis */
+    .fax-chassis {
+      width: 100%;
+      background: linear-gradient(180deg, var(--beige-light) 0%, var(--beige-mid) 52%, var(--beige-dark) 100%);
+      border: 3px solid var(--beige-shadow);
+      border-radius: 16px 16px 20px 20px;
+      padding: 16px 18px 20px;
+      box-shadow:
+        0 20px 45px rgba(0,0,0,0.65),
+        inset 0 2px 3px rgba(255,255,255,0.75),
+        inset 0 -6px 12px rgba(90, 82, 66, 0.45);
+      position: relative;
+      z-index: 5;
+    }
+
+    /* Top chassis lip & paper feed throat */
+    .feed-throat {
+      width: 72%;
+      margin: -16px auto 12px;
+      height: 12px;
+      background: #1a1815;
+      border-radius: 0 0 6px 6px;
+      border: 2px solid #756b56;
+      border-top: none;
+      box-shadow: inset 0 4px 8px #000;
+    }
+
+    .chassis-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(110, 100, 80, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .model-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .model-name {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.14em;
+      color: #3a342a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+    }
+
+    .model-spec {
+      font-size: 10px;
+      color: #6b614e;
+      letter-spacing: 0.08em;
+      font-weight: bold;
+    }
+
+    /* LED Status Strip */
+    .led-bank {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #423c32;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #2b2720;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.6);
+    }
+
+    .led-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 8.5px;
+      color: #c2b9a5;
+      letter-spacing: 0.06em;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #28241e;
+      border: 1px solid #171511;
+      transition: background 0.1s, box-shadow 0.1s;
+    }
+
+    .led.on-green { background: var(--led-green); box-shadow: 0 0 8px var(--led-green); }
+    .led.on-amber { background: var(--led-amber); box-shadow: 0 0 8px var(--led-amber); }
+    .led.on-red { background: var(--led-red); box-shadow: 0 0 10px var(--led-red); }
+    .led.blink { animation: ledBlink 0.22s infinite alternate; }
+
+    @keyframes ledBlink {
+      from { opacity: 1; }
+      to { opacity: 0.2; }
+    }
+
+    /* Control Deck Grid */
+    .control-deck {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .control-deck {
+        grid-template-columns: 1fr;
+      }
+      .feed-tray { width: 84%; }
+    }
+
+    .left-console {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Backlit LCD */
+    .lcd-bezel {
+      background: #2a2722;
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid #595142;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.7);
+    }
+
+    .lcd-screen {
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #1b3d24 0%, #142e1b 100%);
+      border: 1px solid #0e1e12;
+      border-radius: 4px;
+      padding: 8px 10px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--lcd-glow);
+      text-shadow: 0 0 6px rgba(120, 255, 150, 0.5);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-screen.cursed {
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #3c1414 0%, #240a0a 100%);
+      color: #ff6b6b;
+      text-shadow: 0 0 8px rgba(255, 80, 80, 0.7);
+    }
+
+    .lcd-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: bold;
+    }
+
+    .lcd-line.sub {
+      font-size: 11px;
+      opacity: 0.88;
+    }
+
+    /* Speaker Grille + Waveform */
+    .speaker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(88, 79, 63, 0.18);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(100, 90, 72, 0.35);
+    }
+
+    .speaker-grille {
+      width: 58px;
+      height: 34px;
+      background:
+        radial-gradient(circle, #2a251d 1.5px, transparent 1.8px);
+      background-size: 6px 6px;
+      border-radius: 4px;
+      border: 1px solid #7f745d;
+      flex-shrink: 0;
+    }
+
+    .scope-canvas {
+      flex: 1;
+      height: 34px;
+      background: #131b15;
+      border: 1px solid #3c4a3e;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* Mode Selector Buttons */
+    .mode-group-label {
+      font-size: 10px;
+      font-weight: bold;
+      color: #5b5242;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .fax-btn {
+      background: linear-gradient(180deg, #ece6d7 0%, #cfc4aa 100%);
+      border: 1.5px solid #7d725c;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      color: #2e2920;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.07s, filter 0.12s;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.18);
+    }
+
+    .fax-btn:hover { filter: brightness(1.04); }
+    .fax-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 1.5px;
+    }
+    .fax-btn.selected {
+      background: linear-gradient(180deg, #4b614e 0%, #314434 100%);
+      color: #a9ffbb;
+      border-color: #1f2e22;
+      text-shadow: 0 0 6px rgba(120,255,150,0.45);
+    }
+
+    .fax-btn.primary {
+      background: linear-gradient(180deg, #4f9e66 0%, #347647 100%);
+      color: #f4fff6;
+      border-color: #1e4b2b;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      padding: 10px 8px;
+    }
+
+    .fax-btn.stop-btn {
+      background: linear-gradient(180deg, #c9584d 0%, #9b382f 100%);
+      color: #fff3f2;
+      border-color: #641e18;
+    }
+
+    /* Right Console: Keypad */
+    .right-console {
+      background: rgba(110, 100, 82, 0.16);
+      border: 1px solid rgba(100, 90, 72, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dial-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .key-btn {
+      background: linear-gradient(180deg, #f3efe4 0%, #d4cab2 100%);
+      border: 1.5px solid #7d725c;
+      border-bottom-width: 3px;
+      border-radius: 5px;
+      padding: 7px 4px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #29251d;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      transition: transform 0.06s;
+    }
+
+    .key-btn span {
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      color: #6b6250;
+      margin-top: 1px;
+    }
+
+    .key-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 1.5px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 6px;
+    }
+
+    .secret-hint {
+      font-size: 9.5px;
+      color: #695f4c;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* Thermal Output Slot */
+    .output-slot-wrap {
+      margin-top: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .output-slot {
+      width: 92%;
+      height: 18px;
+      background: #14120f;
+      border: 2px solid #635a47;
+      border-radius: 6px;
+      box-shadow: inset 0 6px 10px #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Serrated cutter bar */
+    .cutter-bar {
+      width: 90%;
+      height: 7px;
+      background: repeating-linear-gradient(
+        135deg,
+        #969b9f 0px,
+        #969b9f 4px,
+        #4c5054 4px,
+        #4c5054 8px
+      );
+      border-bottom: 1px solid #2b2d30;
+      margin-top: -2px;
+      z-index: 6;
+      opacity: 0.88;
+    }
+
+    /* Emergent Thermal Paper Sheet */
+    .paper-chute {
+      width: 100%;
+      max-width: 470px;
+      margin-top: -6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 4;
+      perspective: 900px;
+    }
+
+    .thermal-sheet {
+      width: 94%;
+      background: var(--paper-bg);
+      box-shadow:
+        0 18px 36px rgba(0,0,0,0.55),
+        inset 0 12px 18px rgba(0,0,0,0.12);
+      border-left: 1px solid var(--paper-edge);
+      border-right: 1px solid var(--paper-edge);
+      position: relative;
+      overflow: hidden;
+      transform-origin: top center;
+      transform: rotateX(-3deg);
+      transition: height 0.1s linear, transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .thermal-sheet.empty {
+      height: 0px !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .thermal-sheet.tearing {
+      transform: translateY(44px) rotateZ(-3deg) scale(0.96);
+      opacity: 0;
+    }
+
+    .thermal-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+
+    .printhead-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(255, 65, 65, 0.85), rgba(255, 190, 90, 0.9), transparent);
+      box-shadow: 0 0 10px rgba(255, 80, 50, 0.85);
+      pointer-events: none;
+      display: none;
+    }
+
+    .paper-tear-edge {
+      width: 94%;
+      height: 10px;
+      background:
+        linear-gradient(135deg, var(--paper-bg) 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+        linear-gradient(225deg, var(--paper-bg) 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
+    }
+
+    .paper-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Speed & Baud Bar */
+    .baud-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #5b5242;
+      font-weight: bold;
+    }
+
+    /* Archive Tray */
+    .archive-section {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 8px;
+      background: rgba(22, 24, 30, 0.82);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+    }
+
+    .archive-section.visible { display: block; }
+
+    .archive-title {
+      font-size: 11px;
+      color: #9ba89e;
+      letter-spacing: 0.08em;
+      font-weight: bold;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px;
+    }
+
+    .archive-card {
+      background: #14161b;
+      border: 1px solid #2e333f;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .archive-card:hover {
+      border-color: #61d97f;
+      transform: translateY(-2px);
+    }
+
+    .archive-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 4px;
+      background: var(--paper-bg);
+    }
+
+    .archive-meta {
+      font-size: 10px;
+      color: #b7c2b9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modal preview */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 10, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #1d2027;
+      border: 1px solid #3c424f;
+      border-radius: 12px;
+      padding: 14px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-img-wrap {
+      overflow-y: auto;
+      max-height: 68vh;
+      background: #101216;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .modal-img-wrap img {
+      width: 100%;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="desk">
+    <header class="topbar">
+      <div class="brand-tag">
+        <span class="brand-dot"></span>
+        <span>PANAFAX-95 // SPECTRAL THERMAL TERMINAL</span>
+      </div>
+      <div class="audio-controls">
+        <button id="muteBtn" class="btn-mini active" type="button">AUDIO: ON</button>
+        <div class="vol-wrap">
+          <label for="volSlider">VOL</label>
+          <input id="volSlider" type="range" min="0" max="100" value="72" />
+        </div>
+        <button id="exorciseBtn" class="btn-mini danger" type="button" title="Degauss coil & exorcise line">DEGAUSS</button>
+      </div>
+    </header>
+
+    <section class="machine-stage">
+      <!-- Blank Paper Feed Tray -->
+      <div class="feed-tray" id="feedTray">
+        <div class="tray-guide left"></div>
+        <div class="tray-guide right"></div>
+        <div class="blank-stack" id="blankPaper" title="Click or drag downward into slot to feed blank sheet">
+          <div class="blank-label">BLANK THERMAL SHEET</div>
+          <div class="blank-sub">CLICK OR DRAG DOWN TO FEED</div>
+        </div>
+      </div>
+
+      <!-- Main Beige Fax Machine -->
+      <div class="fax-chassis">
+        <div class="feed-throat"></div>
+
+        <div class="chassis-header">
+          <div class="model-badge">
+            <div class="model-name">PANAFAX KX-F666</div>
+            <div class="model-spec">56K V.34 / T.30 GHOST-MODEM // THERMAL DOT MATRIX</div>
+          </div>
+
+          <div class="led-bank">
+            <div class="led-item" data-led="power" title="Power Status">
+              <div class="led on-green" id="ledPower"></div>
+              <span>PWR</span>
+            </div>
+            <div class="led-item" data-led="carrier" title="56k Carrier Lock">
+              <div class="led" id="ledCarrier"></div>
+              <span>CARRIER</span>
+            </div>
+            <div class="led-item" data-led="data" title="Thermal Print Data">
+              <div class="led" id="ledData"></div>
+              <span>DATA</span>
+            </div>
+            <div class="led-item" id="hauntLedTrigger" title="Anomaly Indicator">
+              <div class="led" id="ledHaunt"></div>
+              <span>CURSE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-deck">
+          <!-- Left Console -->
+          <div class="left-console">
+            <div class="lcd-bezel">
+              <div class="lcd-screen" id="lcdScreen">
+                <div class="lcd-line" id="lcdLine1">READY // INSERT BLANK PAGE</div>
+                <div class="lcd-line sub" id="lcdLine2">CH:AUTO  DIAL:--  1995-11-03 03:33</div>
+              </div>
+            </div>
+
+            <div class="speaker-row">
+              <div class="speaker-grille" title="Internal Piezo Modem Speaker"></div>
+              <canvas class="scope-canvas" id="scopeCanvas" width="240" height="34"></canvas>
+            </div>
+
+            <div>
+              <div class="mode-group-label">SPECTRAL CHANNEL SELECT</div>
+              <div class="mode-grid" id="modeGrid">
+                <button class="fax-btn selected" type="button" data-mode="auto">AUTO MIX</button>
+                <button class="fax-btn" type="button" data-mode="mandala">MANDALA</button>
+                <button class="fax-btn" type="button" data-mode="horoscope">90s HOROSCOPE</button>
+                <button class="fax-btn" type="button" data-mode="ghost">ASCII GHOST</button>
+              </div>
+            </div>
+
+            <div class="baud-bar">
+              <span>BAUD:</span>
+              <button class="btn-mini active" type="button" data-speed="normal">9600</button>
+              <button class="btn-mini" type="button" data-speed="fast">56K</button>
+              <button class="btn-mini" type="button" data-speed="haunted">CURSED</button>
+            </div>
+          </div>
+
+          <!-- Right Console: Keypad -->
+          <div class="right-console">
+            <div class="dial-pad" id="dialPad">
+              <button class="key-btn" type="button" data-key="1">1<span>&nbsp;</span></button>
+              <button class="key-btn" type="button" data-key="2">2<span>ABC</span></button>
+              <button class="key-btn" type="button" data-key="3">3<span>DEF</span></button>
+              <button class="key-btn" type="button" data-key="4">4<span>GHI</span></button>
+              <button class="key-btn" type="button" data-key="5">5<span>JKL</span></button>
+              <button class="key-btn" type="button" data-key="6">6<span>MNO</span></button>
+              <button class="key-btn" type="button" data-key="7">7<span>PQRS</span></button>
+              <button class="key-btn" type="button" data-key="8">8<span>TUV</span></button>
+              <button class="key-btn" type="button" data-key="9">9<span>WXYZ</span></button>
+              <button class="key-btn" type="button" data-key="*">*<span>TONE</span></button>
+              <button class="key-btn" type="button" data-key="0">0<span>OPER</span></button>
+              <button class="key-btn" type="button" data-key="#">#<span>CLR</span></button>
+            </div>
+
+            <div class="action-row">
+              <button id="startBtn" class="fax-btn primary" type="button">FEED / RECEIVE</button>
+              <button id="stopBtn" class="fax-btn stop-btn" type="button">HANG UP</button>
+            </div>
+
+            <div class="secret-hint">TRY DIALING: 666 • 1999 • 0000 • 404</div>
+          </div>
+        </div>
+
+        <!-- Thermal Output Slot -->
+        <div class="output-slot-wrap">
+          <div class="output-slot"></div>
+          <div class="cutter-bar"></div>
+        </div>
+      </div>
+
+      <!-- Emergent Thermal Paper Sheet -->
+      <div class="paper-chute">
+        <div class="thermal-sheet empty" id="thermalSheet">
+          <canvas class="thermal-canvas" id="thermalCanvas" width="384" height="520"></canvas>
+          <div class="printhead-bar" id="printheadBar"></div>
+        </div>
+        <div class="paper-tear-edge" id="paperTearEdge" style="display:none;"></div>
+
+        <div class="paper-actions" id="paperActions" style="display:none;">
+          <button id="tearBtn" class="fax-btn" type="button">✂ TEAR OFF &amp; ARCHIVE</button>
+          <button id="downloadBtn" class="fax-btn" type="button">💾 SAVE PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Torn Fax Archive -->
+    <section class="archive-section" id="archiveSection">
+      <div class="archive-title">
+        <span>TORN THERMAL TRANSMISSIONS (<span id="archiveCount">0</span>)</span>
+        <button id="clearArchiveBtn" class="btn-mini" type="button">SHRED ALL</button>
+      </div>
+      <div class="archive-grid" id="archiveGrid"></div>
+    </section>
+  </main>
+
+  <!-- Modal Viewer -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="modal-img-wrap">
+        <img id="modalImg" alt="Archived cursed fax" />
+      </div>
+      <div class="modal-btns">
+        <button id="modalDownloadBtn" class="btn-mini active" type="button">SAVE PNG</button>
+        <button id="modalCloseBtn" class="btn-mini" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================
+      // 1. PROCEDURAL WEB AUDIO ENGINE (T.30 / V.34 / STEPPER)
+      // =========================================================
+      class FaxAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.analyser = null;
+          this.noiseBuffer = null;
+          this.muted = false;
+          this.volume = 0.72;
+          this.activeNodes = new Set();
+          this.ambientStarted = false;
+          this.ambientGain = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+
+            const compressor = this.ctx.createDynamicsCompressor();
+            compressor.threshold.value = -16;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 8;
+            compressor.attack.value = 0.003;
+            compressor.release.value = 0.18;
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : this.volume;
+
+            this.analyser = this.ctx.createAnalyser();
+            this.analyser.fftSize = 256;
+
+            this.masterGain.connect(compressor);
+            compressor.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination);
+
+            this.noiseBuffer = this._createNoiseBuffer(2.0);
+          }
+
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+
+          if (!this.ambientStarted) {
+            this._startSubtleHum();
+            this.ambientStarted = true;
+          }
+          return this.ctx;
+        }
+
+        _createNoiseBuffer(seconds) {
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * seconds);
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          return buf;
+        }
+
+        _startSubtleHum() {
+          const ctx = this.ctx;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 60;
+          gain.gain.value = 0.012;
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start();
+          this.ambientGain = gain;
+        }
+
+        setMuted(mute) {
+          this.muted = mute;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(mute ? 0 : this.volume, this.ctx.currentTime, 0.02);
+          }
+        }
+
+        setVolume(val) {
+          this.volume = Math.max(0, Math.min(1, val));
+          if (this.masterGain && this.ctx && !this.muted) {
+            this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+          }
+        }
+
+        stopActive() {
+          this.activeNodes.forEach((node) => {
+            try {
+              if (typeof node.stop === "function") node.stop();
+              node.disconnect();
+            } catch (_) {}
+          });
+          this.activeNodes.clear();
+        }
+
+        _track(node, stopAt) {
+          this.activeNodes.add(node);
+          node.onended = () => this.activeNodes.delete(node);
+          if (stopAt !== undefined) {
+            node.stop(stopAt);
+          }
+        }
+
+        // Authentic Dual-Tone Multi-Frequency key tone + plastic click
+        playDTMF(key, duration = 0.13) {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const table = {
+            "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+            "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+            "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+            "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+          };
+          const freqs = table[key] || [800, 1300];
+
+          // Plastic key click
+          this.playRelayClick(1800, 0.025, 0.14);
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 1150;
+          bp.Q.value = 0.7;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.008);
+          g.gain.setValueAtTime(0.18, now + duration - 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          bp.connect(g);
+          g.connect(this.masterGain);
+
+          freqs.forEach((f) => {
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = f;
+            osc.connect(bp);
+            osc.start(now);
+            this._track(osc, now + duration + 0.01);
+          });
+        }
+
+        playRelayClick(freq = 620, dur = 0.035, amp = 0.25) {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = freq;
+          bp.Q.value = 3.2;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(amp, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          src.start(now);
+          this._track(src, now + dur + 0.01);
+        }
+
+        playPaperFeedSound() {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "bandpass";
+          hp.frequency.setValueAtTime(1400, now);
+          hp.frequency.exponentialRampToValueAtTime(2600, now + 0.35);
+          hp.Q.value = 1.4;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.18, now + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.masterGain);
+          src.start(now);
+          this._track(src, now + 0.45);
+        }
+
+        // Complete 56k / T.30 Fax Handshake Synthesis
+        playHandshake(mode = "normal", dialed = "") {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const isAbyss = dialed === "666" || dialed === "0666";
+          const pitchMul = isAbyss ? 0.68 : mode === "haunted" ? 0.88 : 1.0;
+
+          // Off-hook relay clunk
+          this.playRelayClick(420, 0.05, 0.32);
+
+          let t = now + 0.12;
+
+          // Optional dialed digits
+          if (dialed.length > 0) {
+            for (let i = 0; i < Math.min(dialed.length, 7); i++) {
+              const ch = dialed[i];
+              this._scheduleDTMFAt(ch, t + i * 0.095, 0.07);
+            }
+            t += Math.min(dialed.length, 7) * 0.095 + 0.14;
+          }
+
+          // 1. CNG Calling Tone (1100 Hz pulse)
+          this._tone(1100 * pitchMul, t, 0.32, 0.14, "sine");
+          t += 0.42;
+
+          // 2. CED Answer Tone (2100 Hz with phase/amplitude shimmer)
+          const ced = ctx.createOscillator();
+          const cedGain = ctx.createGain();
+          const cedLfo = ctx.createOscillator();
+          const cedLfoGain = ctx.createGain();
+          ced.type = "sine";
+          ced.frequency.value = 2100 * pitchMul;
+          cedLfo.frequency.value = isAbyss ? 11 : 4.5;
+          cedLfoGain.gain.value = isAbyss ? 45 : 8;
+          cedLfo.connect(cedLfoGain);
+          cedLfoGain.connect(ced.frequency);
+
+          cedGain.gain.setValueAtTime(0.001, t);
+          cedGain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+          cedGain.gain.setValueAtTime(0.18, t + 0.65);
+          cedGain.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+
+          ced.connect(cedGain);
+          cedGain.connect(this.masterGain);
+          ced.start(t);
+          cedLfo.start(t);
+          this._track(ced, t + 0.74);
+          this._track(cedLfo, t + 0.74);
+          t += 0.74;
+
+          // 3. V.21 300bps FSK Binary Negotiation (1650/1850 Hz rapid chirps)
+          const fskSteps = 18;
+          const stepDur = 0.032;
+          const fskOsc = ctx.createOscillator();
+          const fskGain = ctx.createGain();
+          fskOsc.type = "square";
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 1750 * pitchMul;
+          bp.Q.value = 1.8;
+
+          for (let i = 0; i < fskSteps; i++) {
+            const bit = Math.random() > 0.48 ? 1850 : 1650;
+            fskOsc.frequency.setValueAtTime(bit * pitchMul, t + i * stepDur);
+          }
+          const fskTotal = fskSteps * stepDur;
+          fskGain.gain.setValueAtTime(0.001, t);
+          fskGain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          fskGain.gain.setValueAtTime(0.14, t + fskTotal - 0.03);
+          fskGain.gain.exponentialRampToValueAtTime(0.001, t + fskTotal);
+
+          fskOsc.connect(bp);
+          bp.connect(fskGain);
+          fskGain.connect(this.masterGain);
+          fskOsc.start(t);
+          this._track(fskOsc, t + fskTotal + 0.02);
+          t += fskTotal + 0.04;
+
+          // 4. V.34 / 56k Dual-Carrier Training Screech + QAM Static Burst
+          const qamDur = 1.15;
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          noise.loop = true;
+
+          const qamFilter = ctx.createBiquadFilter();
+          qamFilter.type = "bandpass";
+          qamFilter.frequency.setValueAtTime(1600 * pitchMul, t);
+          qamFilter.frequency.linearRampToValueAtTime(2400 * pitchMul, t + 0.45);
+          qamFilter.frequency.linearRampToValueAtTime(1350 * pitchMul, t + 0.9);
+          qamFilter.Q.value = 2.6;
+
+          const qamGain = ctx.createGain();
+          qamGain.gain.setValueAtTime(0.001, t);
+          qamGain.gain.linearRampToValueAtTime(0.24, t + 0.06);
+          qamGain.gain.setValueAtTime(0.22, t + qamDur - 0.12);
+          qamGain.gain.exponentialRampToValueAtTime(0.001, t + qamDur);
+
+          noise.connect(qamFilter);
+          qamFilter.connect(qamGain);
+          qamGain.connect(this.masterGain);
+          noise.start(t);
+          this._track(noise, t + qamDur + 0.02);
+
+          // Spectral ghost formant singing faintly inside the V.34 carrier
+          const ghostOsc = ctx.createOscillator();
+          const ghostFormant = ctx.createBiquadFilter();
+          const ghostGain = ctx.createGain();
+          ghostOsc.type = "sawtooth";
+          ghostOsc.frequency.setValueAtTime((isAbyss ? 110 : 293.66), t);
+          ghostOsc.frequency.exponentialRampToValueAtTime((isAbyss ? 73.4 : 220), t + qamDur);
+
+          ghostFormant.type = "bandpass";
+          ghostFormant.frequency.setValueAtTime(920, t);
+          ghostFormant.frequency.linearRampToValueAtTime(520, t + qamDur);
+          ghostFormant.Q.value = 6.5;
+
+          ghostGain.gain.setValueAtTime(0.001, t);
+          ghostGain.gain.linearRampToValueAtTime(isAbyss ? 0.22 : 0.11, t + 0.35);
+          ghostGain.gain.exponentialRampToValueAtTime(0.001, t + qamDur);
+
+          ghostOsc.connect(ghostFormant);
+          ghostFormant.connect(ghostGain);
+          ghostGain.connect(this.masterGain);
+          ghostOsc.start(t);
+          this._track(ghostOsc, t + qamDur + 0.02);
+
+          // Rapid training chirps ("bong-bong-shhhhh")
+          this._tone(980 * pitchMul, t + 0.05, 0.11, 0.13, "triangle");
+          this._tone(1420 * pitchMul, t + 0.18, 0.11, 0.13, "triangle");
+          this._tone(2250 * pitchMul, t + 0.32, 0.14, 0.11, "sine");
+
+          const totalMs = Math.round((t + qamDur - now) * 1000);
+          return totalMs;
+        }
+
+        _scheduleDTMFAt(key, startTime, duration) {
+          const ctx = this.ctx;
+          const table = {
+            "1": [697, 1209], "2": [697, 1336], "3": [697, 1477],
+            "4": [770, 1209], "5": [770, 1336], "6": [770, 1477],
+            "7": [852, 1209], "8": [852, 1336], "9": [852, 1477],
+            "*": [941, 1209], "0": [941, 1336], "#": [941, 1477]
+          };
+          const freqs = table[key] || [800, 1300];
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, startTime);
+          g.gain.linearRampToValueAtTime(0.14, startTime + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          g.connect(this.masterGain);
+          freqs.forEach((f) => {
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = f;
+            osc.connect(g);
+            osc.start(startTime);
+            this._track(osc, startTime + duration + 0.01);
+          });
+        }
+
+        _tone(freq, start, dur, amp = 0.15, type = "sine") {
+          const ctx = this.ctx;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.linearRampToValueAtTime(amp, start + 0.015);
+          g.gain.setValueAtTime(amp, start + dur - 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(start);
+          this._track(osc, start + dur + 0.01);
+        }
+
+        // Stepper motor + thermal sizzle pulse per scanline batch
+        playThermalTick(inkDensity = 0.3, haunted = false) {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+
+          // Stepper mechanical buzz
+          const motor = ctx.createOscillator();
+          const mGain = ctx.createGain();
+          motor.type = "sawtooth";
+          motor.frequency.setValueAtTime(haunted ? 105 : 138 + Math.random() * 16, now);
+          motor.frequency.exponentialRampToValueAtTime(84, now + 0.045);
+
+          mGain.gain.setValueAtTime(0.055, now);
+          mGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 650;
+
+          motor.connect(lp);
+          lp.connect(mGain);
+          mGain.connect(this.masterGain);
+          motor.start(now);
+          this._track(motor, now + 0.055);
+
+          // Thermal burn hiss proportional to dark pixels
+          if (inkDensity > 0.08) {
+            const hiss = ctx.createBufferSource();
+            hiss.buffer = this.noiseBuffer;
+            const hp = ctx.createBiquadFilter();
+            hp.type = "highpass";
+            hp.frequency.value = 3400;
+            const hGain = ctx.createGain();
+            hGain.gain.setValueAtTime(Math.min(0.11, inkDensity * 0.14), now);
+            hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            hiss.connect(hp);
+            hp.connect(hGain);
+            hGain.connect(this.masterGain);
+            hiss.start(now);
+            this._track(hiss, now + 0.06);
+          }
+        }
+
+        playPaperTear() {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(2200, now);
+          bp.frequency.exponentialRampToValueAtTime(4800, now + 0.16);
+          bp.frequency.exponentialRampToValueAtTime(1600, now + 0.28);
+          bp.Q.value = 1.6;
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.32, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          src.start(now);
+          this._track(src, now + 0.32);
+        }
+
+        playDegauss() {
+          const ctx = this.ensureContext();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(120, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.65);
+
+          g.gain.setValueAtTime(0.34, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          this._track(osc, now + 0.72);
+        }
+      }
+
+      // =========================================================
+      // 2. CURSED THERMAL CONTENT GENERATORS
+      // =========================================================
+      const HOROSCOPES = [
+        {
+          sign: "AQUARIUS (1994)",
+          text: "Do not answer the 56k modem after 02:17 AM. Your Tamagotchi remembers what you forgot to feed in 1997. Lucky port: 6667."
+        },
+        {
+          sign: "SCORPIO (1996)",
+          text: "A fax from an unplugged wall jack brings mild dread and a 14% discount on floppy disks. Avoid mirrors running Windows 95."
+        },
+        {
+          sign: "GEMINI (1993)",
+          text: "Mercury is in retrograde inside your printer spooler. Two stray pixels have formed a union. Expect an unrequested dial tone."
+        },
+        {
+          sign: "CAPRICORN (1998)",
+          text: "Someone in another timezone is printing your secret browser cache onto thermal paper. Eat toast before the Y2K rollover."
+        },
+        {
+          sign: "PISCES (1995)",
+          text: "The hum behind the refrigerator is actually a carrier wave from Atlantis. Do not press # twice during a thunderstorm."
+        },
+        {
+          sign: "VIRGO (1997)",
+          text: "Your aura is currently 33.6 kbps and dropping packets. Clean the mouse ball lint before midnight or summon an IT phantom."
+        },
+        {
+          sign: "LEO (1999)",
+          text: "A haunted GeoCities webring seeks your soul as its 10,000th visitor. Congratulations! Claim your cursed blinking GIF."
+        },
+        {
+          sign: "SAGITTARIUS (1992)",
+          text: "Today's lucky error code: NO CARRIER. An ancient beige Xerox desires your respect and fresh A4 thermal rolls."
+        }
+      ];
+
+      const ASCII_GHOSTS = [
+        {
+          title: "SIGNAL SPECTRE v0.94",
+          art: [
+            "      .-''''-.      ",
+            "     /  .--.  \\     ",
+            "    /  /    \\  \\    ",
+            "    |  | () |()|    ",
+            "    |  |    |  |    ",
+            "    |  | /\\ |  |    ",
+            "    |  |____|  |    ",
+            "   /|          |\\   ",
+            "  / |  ~ ~ ~ ~ | \\  ",
+            "    |_/\\_/\\_/\\_|    ",
+            "   NO CARRIER FOUND "
+          ],
+          caption: "IT LIVES BETWEEN THE 1650Hz AND 1850Hz MARK TONES."
+        },
+        {
+          title: "THE DIAL-UP PHANTOM",
+          art: [
+            "      ___________     ",
+            "     /  _______  \\    ",
+            "    |  | x   x |  |   ",
+            "    |  |   ^   |  |   ",
+            "    |  |  ===  |  |   ",
+            "    |  |_______|  |   ",
+            "    |___[56K]_____|   ",
+            "      /|  |  |  |\\    ",
+            "     / |__|__|__| \\   ",
+            "    *  *  *  *  *  *  "
+          ],
+          caption: "PLEASE HANG UP AND STOP PERCEIVING THIS TERMINAL."
+        },
+        {
+          title: "BBS WRAITH // NODE 13",
+          art: [
+            "       .---.         ",
+            "     .'     '.       ",
+            "    /  o   o  \\      ",
+            "   |     ∆     |     ",
+            "   |   \\___/   |     ",
+            "    \\         /      ",
+            "   / '-.   .-' \\     ",
+            "  / /|  '-'  |\\ \\    ",
+            " ' ' |  ~~~  | ' '   ",
+            "     |/\\/\\/\\/|       "
+          ],
+          caption: "SYSOP LOGGED OFF 29 YEARS AGO. LINE REMAINS OPEN."
+        },
+        {
+          title: "PHANTOM OF THE SPOOL",
+          art: [
+            "    .-.      .-.     ",
+            "   ( 0 )    ( 0 )    ",
+            "    '-'  ||  '-'     ",
+            "    ____/__\\____     ",
+            "   /            \\    ",
+            "  |  |\\/\\/\\/\\/|  |   ",
+            "  |  |        |  |   ",
+            "   \\  \\______/  /    ",
+            "    '.________.'     ",
+            "   FEED ME MORE A4   "
+          ],
+          caption: "THERMAL HEAD TEMP: 666°F. DO NOT TOUCH THE ROLLER."
+        }
+      ];
+
+      function generateFaxCanvas(offCanvas, opts) {
+        const W = offCanvas.width;
+        const H = offCanvas.height;
+        const ctx = offCanvas.getContext("2d");
+        const { mode, secret, pageNum } = opts;
+
+        const isInverted = secret === "666";
+        const bgCol = isInverted ? "#161414" : "#f6f2e4";
+        const fgCol = isInverted ? "#f4ecd8" : "#18191c";
+
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(0, 0, W, H);
+
+        // Header strip
+        ctx.fillStyle = fgCol;
+        ctx.font = "bold 11px 'Courier New', monospace";
+        const nowStr = secret === "1999" ? "1900-01-01 00:00" : "1995-11-03 03:33";
+        const originTag =
+          secret === "666" ? "ABYSS_NODE_666" :
+          secret === "1999" ? "Y2K_OVERFLOW" :
+          secret === "0000" || secret === "404" ? "NULL_CARRIER" :
+          `GHOST_PBX_${100 + Math.floor(Math.random() * 899)}`;
+
+        ctx.fillText(`TX:${originTag}`, 14, 22);
+        ctx.fillText(`${nowStr} PG:${String(pageNum).padStart(2, "0")}`, 206, 22);
+        ctx.fillRect(14, 28, W - 28, 2);
+
+        let chosen = mode;
+        if (chosen === "auto") {
+          const pool = ["mandala", "horoscope", "ghost"];
+          chosen = pool[Math.floor(Math.random() * pool.length)];
+        }
+        if (secret === "666") chosen = "mandala";
+        if (secret === "0000" || secret === "404") chosen = "ghost";
+
+        if (chosen === "mandala") {
+          drawCursedMandala(ctx, W, H, fgCol, bgCol, isInverted, secret);
+        } else if (chosen === "horoscope") {
+          drawHoroscopePage(ctx, W, H, fgCol, bgCol, secret);
+        } else {
+          drawAsciiGhostPage(ctx, W, H, fgCol, bgCol, secret);
+        }
+
+        // Apply authentic thermal dithering & haunted scanline glitches
+        applyThermalDitherAndGlitch(ctx, W, H, isInverted);
+
+        // Footer barcode & checksum
+        ctx.fillStyle = fgCol;
+        ctx.fillRect(14, H - 38, W - 28, 1);
+        for (let x = 18; x < 170; x += 4) {
+          const bw = Math.random() > 0.45 ? 2 : 1;
+          if (Math.random() > 0.25) ctx.fillRect(x, H - 30, bw, 14);
+        }
+        ctx.font = "10px 'Courier New', monospace";
+        ctx.fillText(`CRC:${Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, "0")} // END FAX`, 188, H - 19);
+      }
+
+      function drawCursedMandala(ctx, W, H, fg, bg, isInverted, secret) {
+        const cx = W / 2;
+        const cy = 230;
+
+        // Render grayscale shaded geometry on temp buffer then dither
+        ctx.save();
+        ctx.strokeStyle = fg;
+        ctx.fillStyle = fg;
+
+        // Radial aura gradient for rich 1-bit dither texture
+        const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 155);
+        if (isInverted) {
+          grad.addColorStop(0, "rgba(255,255,255,0.45)");
+          grad.addColorStop(0.55, "rgba(255,255,255,0.12)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+        } else {
+          grad.addColorStop(0, "rgba(0,0,0,0.42)");
+          grad.addColorStop(0.55, "rgba(0,0,0,0.12)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 155, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rings = 5 + Math.floor(Math.random() * 3);
+        const sym = secret === "666" ? 5 : [6, 7, 8, 9, 12][Math.floor(Math.random() * 5)];
+
+        for (let r = 1; r <= rings; r++) {
+          const radius = 24 + r * 23;
+          ctx.lineWidth = r % 2 === 0 ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Petals / occult spikes
+          for (let i = 0; i < sym; i++) {
+            const a1 = (i / sym) * Math.PI * 2 + r * 0.22;
+            const a2 = ((i + 2) / sym) * Math.PI * 2 + r * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a1) * radius, cy + Math.sin(a1) * radius);
+            ctx.lineTo(cx + Math.cos(a2) * radius, cy + Math.sin(a2) * radius);
+            ctx.stroke();
+
+            if (r >= 3) {
+              const px = cx + Math.cos(a1) * (radius - 10);
+              const py = cy + Math.sin(a1) * (radius - 10);
+              ctx.beginPath();
+              ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = fg;
+              ctx.fill();
+            }
+          }
+        }
+
+        // All-seeing fax eye in center
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 26, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(cx - 2, cy - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = fg;
+        ctx.font = "bold 13px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        const label = secret === "666"
+          ? "ABYSSAL GEOMETRY // DO NOT PHOTOCOPY"
+          : "SACRED MODEM MANDALA #" + (100 + Math.floor(Math.random() * 899));
+        ctx.fillText(label, cx, 420);
+        ctx.font = "11px 'Courier New', monospace";
+        ctx.fillText("STARE FOR 56 SECONDS TO DECODE CARRIER", cx, 442);
+        ctx.textAlign = "left";
+      }
+
+      function drawHoroscopePage(ctx, W, H, fg, bg, secret) {
+        const entry = secret === "1999"
+          ? {
+              sign: "Y2K FORECAST (JAN 01 1900)",
+              text: "All clocks have reverted to 1900. Your microwave believes it is a steam engine. Stockpile canned soup and blank thermal rolls immediately."
+            }
+          : HOROSCOPES[Math.floor(Math.random() * HOROSCOPES.length)];
+
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(18, 46, W - 36, 412);
+        ctx.strokeRect(23, 51, W - 46, 402);
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.font = "bold 16px 'Courier New', monospace";
+        ctx.fillText("★ DIAL-UP ASTROLOGY ★", W / 2, 82);
+        ctx.font = "bold 14px 'Courier New', monospace";
+        ctx.fillText(entry.sign, W / 2, 108);
+
+        // Pixelated astral ring
+        const cx = W / 2;
+        const cy = 192;
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const x = cx + Math.cos(ang) * 58;
+          const y = cy + Math.sin(ang) * 58;
+          ctx.beginPath();
+          ctx.arc(x, y, i % 3 === 0 ? 4 : 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crescent moon + star inside
+        ctx.beginPath();
+        ctx.arc(cx - 4, cy, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(cx + 5, cy - 3, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = fg;
+        ctx.font = "bold 13px 'Courier New', monospace";
+        wrapText(ctx, entry.text, W / 2, 294, W - 78, 22);
+        ctx.textAlign = "left";
+      }
+
+      function drawAsciiGhostPage(ctx, W, H, fg, bg, secret) {
+        const g = secret === "404" || secret === "0000"
+          ? {
+              title: "ERROR 404 // EMPTY ROOM",
+              art: [
+                "   +--------------------+   ",
+                "   |   NO ONE IS HERE   |   ",
+                "   |   ONLY THE MODEM   |   ",
+                "   |     00:00:00       |   ",
+                "   |                    |   ",
+                "   |    [  (o)  (o) ]   |   ",
+                "   |        \\__/        |   ",
+                "   +--------------------+   ",
+                "      ||            ||      ",
+                "     _||_          _||_     "
+              ],
+              caption: "WHO DIALED THIS NUMBER FROM INSIDE THE BUILDING?"
+            }
+          : ASCII_GHOSTS[Math.floor(Math.random() * ASCII_GHOSTS.length)];
+
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.font = "bold 15px 'Courier New', monospace";
+        ctx.fillText(g.title, W / 2, 68);
+        ctx.fillRect(36, 78, W - 72, 2);
+
+        ctx.font = "bold 15px 'Courier New', monospace";
+        g.art.forEach((line, idx) => {
+          const jitter = Math.random() < 0.14 ? (Math.random() > 0.5 ? 4 : -4) : 0;
+          ctx.fillText(line, W / 2 + jitter, 118 + idx * 24);
+        });
+
+        ctx.strokeStyle = fg;
+        ctx.strokeRect(24, 370, W - 48, 76);
+        ctx.font = "bold 12px 'Courier New', monospace";
+        wrapText(ctx, g.caption, W / 2, 398, W - 72, 18);
+        ctx.textAlign = "left";
+      }
+
+      function wrapText(ctx, text, cx, startY, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let y = startY;
+        for (let i = 0; i < words.length; i++) {
+          const test = line + words[i] + " ";
+          if (ctx.measureText(test).width > maxWidth && i > 0) {
+            ctx.fillText(line.trim(), cx, y);
+            line = words[i] + " ";
+            y += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), cx, y);
+      }
+
+      function applyThermalDitherAndGlitch(ctx, W, H, isInverted) {
+        const img = ctx.getImageData(0, 0, W, H);
+        const d = img.data;
+        const bayer = [
+          [0, 8, 2, 10],
+          [12, 4, 14, 6],
+          [3, 11, 1, 9],
+          [15, 7, 13, 5]
+        ];
+
+        const bgR = isInverted ? 22 : 246;
+        const bgG = isInverted ? 20 : 242;
+        const bgB = isInverted ? 20 : 228;
+        const inkR = isInverted ? 244 : 24;
+        const inkG = isInverted ? 236 : 25;
+        const inkB = isInverted ? 216 : 28;
+
+        for (let y = 0; y < H; y++) {
+          // Occasional horizontal fax transmission glitch slice
+          const sliceShift = (y > 35 && y < H - 45 && Math.random() < 0.025)
+            ? Math.floor((Math.random() - 0.5) * 14)
+            : 0;
+          const dropout = y > 35 && y < H - 45 && Math.random() < 0.015;
+
+          for (let x = 0; x < W; x++) {
+            const sx = Math.max(0, Math.min(W - 1, x + sliceShift));
+            const idx = (y * W + x) * 4;
+            const sIdx = (y * W + sx) * 4;
+
+            const lum = (d[sIdx] * 0.299 + d[sIdx + 1] * 0.587 + d[sIdx + 2] * 0.114) / 255;
+            const thresh = (bayer[y & 3][x & 3] + 0.5) / 16;
+            const noiseSpeck = Math.random() < 0.004;
+
+            let isInk = isInverted ? (lum > thresh) : (lum < thresh);
+            if (dropout) isInk = false;
+            if (noiseSpeck) isInk = !isInk;
+
+            d[idx] = isInk ? inkR : bgR;
+            d[idx + 1] = isInk ? inkG : bgG;
+            d[idx + 2] = isInk ? inkB : bgB;
+            d[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      // =========================================================
+      // 3. UI CONTROLLER & STATE MACHINE
+      // =========================================================
+      const audio = new FaxAudioEngine();
+
+      const lcdScreen = document.getElementById("lcdScreen");
+      const lcdLine1 = document.getElementById("lcdLine1");
+      const lcdLine2 = document.getElementById("lcdLine2");
+      const ledCarrier = document.getElementById("ledCarrier");
+      const ledData = document.getElementById("ledData");
+      const ledHaunt = document.getElementById("ledHaunt");
+
+      const blankPaper = document.getElementById("blankPaper");
+      const thermalSheet = document.getElementById("thermalSheet");
+      const thermalCanvas = document.getElementById("thermalCanvas");
+      const printheadBar = document.getElementById("printheadBar");
+      const paperTearEdge = document.getElementById("paperTearEdge");
+      const paperActions = document.getElementById("paperActions");
+
+      const scopeCanvas = document.getElementById("scopeCanvas");
+      const scopeCtx = scopeCanvas.getContext("2d");
+
+      const archiveSection = document.getElementById("archiveSection");
+      const archiveGrid = document.getElementById("archiveGrid");
+      const archiveCount = document.getElementById("archiveCount");
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalImg = document.getElementById("modalImg");
+
+      const offscreen = document.createElement("canvas");
+      offscreen.width = thermalCanvas.width;
+      offscreen.height = thermalCanvas.height;
+
+      const state = {
+        mode: "auto",
+        speed: "normal",
+        dialed: "",
+        busy: false,
+        hasPaperOut: false,
+        pageCount: 0,
+        printTimer: null,
+        handshakeTimer: null,
+        archive: [],
+        modalUrl: null
+      };
+
+      function setLCD(line1, line2, cursed = false) {
+        lcdLine1.textContent = line1;
+        lcdLine2.textContent = line2;
+        lcdScreen.classList.toggle("cursed", cursed);
+      }
+
+      function updateIdleLCD() {
+        const dialDisp = state.dialed ? state.dialed : "--";
+        setLCD(
+          "READY // INSERT BLANK PAGE",
+          `CH:${state.mode.toUpperCase()}  DIAL:${dialDisp}  ${state.speed.toUpperCase()}`,
+          false
+        );
+      }
+
+      // Oscilloscope visualizer
+      function drawScope() {
+        requestAnimationFrame(drawScope);
+        const w = scopeCanvas.width;
+        const h = scopeCanvas.height;
+        scopeCtx.fillStyle = "#101812";
+        scopeCtx.fillRect(0, 0, w, h);
+
+        scopeCtx.strokeStyle = "#203425";
+        scopeCtx.lineWidth = 1;
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, h / 2);
+        scopeCtx.lineTo(w, h / 2);
+        scopeCtx.stroke();
+
+        if (!audio.analyser) return;
+        const buf = new Uint8Array(audio.analyser.frequencyBinCount);
+        audio.analyser.getByteTimeDomainData(buf);
+
+        scopeCtx.strokeStyle = ledHaunt.classList.contains("on-red") ? "#ff5c5c" : "#6df790";
+        scopeCtx.lineWidth = 1.6;
+        scopeCtx.beginPath();
+        const slice = w / buf.length;
+        for (let i = 0; i < buf.length; i++) {
+          const v = buf[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) scopeCtx.moveTo(0, y);
+          else scopeCtx.lineTo(i * slice, y);
+        }
+        scopeCtx.stroke();
+      }
+      drawScope();
+
+      // Mode buttons
+      document.getElementById("modeGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-mode]");
+        if (!btn) return;
+        audio.playRelayClick(980, 0.028, 0.16);
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.mode = btn.dataset.mode;
+        if (!state.busy) updateIdleLCD();
+      });
+
+      // Baud speed buttons
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          audio.playRelayClick(1200, 0.025, 0.14);
+          document.querySelectorAll("[data-speed]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.speed = btn.dataset.speed;
+          if (!state.busy) updateIdleLCD();
+        });
+      });
+
+      // Keypad dialing
+      document.getElementById("dialPad").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-key]");
+        if (!btn) return;
+        const key = btn.dataset.key;
+        audio.playDTMF(key);
+
+        if (key === "#") {
+          state.dialed = "";
+        } else if (state.dialed.length < 8) {
+          state.dialed += key;
+        }
+        if (!state.busy) {
+          updateIdleLCD();
+        }
+      });
+
+      // Audio controls
+      const muteBtn = document.getElementById("muteBtn");
+      muteBtn.addEventListener("click", () => {
+        audio.ensureContext();
+        const next = !audio.muted;
+        audio.setMuted(next);
+        muteBtn.textContent = next ? "AUDIO: OFF" : "AUDIO: ON";
+        muteBtn.classList.toggle("active", !next);
+      });
+
+      document.getElementById("volSlider").addEventListener("input", (e) => {
+        audio.ensureContext();
+        audio.setVolume(Number(e.target.value) / 100);
+      });
+
+      // Degauss / Exorcise Easter Egg
+      function triggerDegauss() {
+        audio.playDegauss();
+        document.body.classList.add("haunted-surge");
+        ledHaunt.classList.add("on-red", "blink");
+        setLCD("DEGAUSSING THERMAL COIL...", "BANISHING 1995 PACKET GHOSTS", true);
+        setTimeout(() => {
+          document.body.classList.remove("haunted-surge");
+          ledHaunt.classList.remove("on-red", "blink");
+          if (!state.busy) updateIdleLCD();
+        }, 750);
+      }
+
+      document.getElementById("exorciseBtn").addEventListener("click", triggerDegauss);
+      document.getElementById("hauntLedTrigger").addEventListener("click", triggerDegauss);
+
+      // Drag or click blank paper to feed
+      let dragStartY = null;
+      let dragged = false;
+
+      blankPaper.addEventListener("pointerdown", (e) => {
+        dragStartY = e.clientY;
+        dragged = false;
+        blankPaper.classList.add("dragging");
+        blankPaper.setPointerCapture(e.pointerId);
+      });
+
+      blankPaper.addEventListener("pointermove", (e) => {
+        if (dragStartY === null) return;
+        const dy = Math.max(0, Math.min(55, e.clientY - dragStartY));
+        if (dy > 10) dragged = true;
+        blankPaper.style.transform = `translateY(${dy}px)`;
+        if (dy > 38 && !state.busy) {
+          dragStartY = null;
+          blankPaper.classList.remove("dragging");
+          blankPaper.style.transform = "";
+          startFaxSequence();
+        }
+      });
+
+      blankPaper.addEventListener("pointerup", () => {
+        if (dragStartY !== null) {
+          const wasClick = !dragged;
+          dragStartY = null;
+          blankPaper.classList.remove("dragging");
+          blankPaper.style.transform = "";
+          if (wasClick) startFaxSequence();
+        }
+      });
+
+      document.getElementById("startBtn").addEventListener("click", startFaxSequence);
+      document.getElementById("stopBtn").addEventListener("click", hangUp);
+
+      function hangUp() {
+        clearTimeout(state.handshakeTimer);
+        clearInterval(state.printTimer);
+        audio.stopActive();
+        audio.playRelayClick(480, 0.04, 0.25);
+
+        state.busy = false;
+        ledCarrier.classList.remove("on-amber", "blink");
+        ledData.classList.remove("on-green", "blink");
+        ledHaunt.classList.remove("on-red", "blink");
+        document.body.classList.remove("haunted-surge");
+        printheadBar.style.display = "none";
+
+        setLCD("NO CARRIER // LINE DROPPED", "CLICK TEAR OFF OR FEED NEW PAGE", false);
+      }
+
+      function startFaxSequence() {
+        if (state.busy) return;
+
+        // If an existing printout is hanging out, auto-archive it cleanly first
+        if (state.hasPaperOut) {
+          tearAndArchive(true);
+        }
+
+        audio.ensureContext();
+        audio.playPaperFeedSound();
+
+        blankPaper.classList.remove("feeding");
+        void blankPaper.offsetWidth;
+        blankPaper.classList.add("feeding");
+        setTimeout(() => blankPaper.classList.remove("feeding"), 600);
+
+        state.busy = true;
+        state.pageCount += 1;
+
+        const secret = ["666", "0666", "1999", "0000", "404"].includes(state.dialed)
+          ? state.dialed.replace(/^0666$/, "666")
+          : null;
+        const isHaunted = secret === "666" || state.speed === "haunted" || Math.random() < 0.28;
+
+        ledCarrier.classList.add("on-amber", "blink");
+        if (isHaunted) {
+          ledHaunt.classList.add("on-red", "blink");
+        }
+
+        if (secret === "666") {
+          document.body.classList.add("haunted-surge");
+          setLCD("HELL.EXE // CARRIER LOCKED", "WARNING: ABYSSAL FAX INCOMING", true);
+        } else if (secret === "1999") {
+          setLCD("Y2K ROLLOVER // 1900-01-01", "HANDSHAKING AT 33.6K BAUD...", true);
+        } else {
+          setLCD("DIALING REMOTE GHOST...", "T.30 HANDSHAKE // V.34 TRAIN", isHaunted);
+        }
+
+        // Pre-render offscreen cursed fax sheet
+        generateFaxCanvas(offscreen, {
+          mode: state.mode,
+          secret,
+          pageNum: state.pageCount
+        });
+
+        // Clear visible thermal canvas & prepare roll-out
+        const tCtx = thermalCanvas.getContext("2d");
+        tCtx.clearRect(0, 0, thermalCanvas.width, thermalCanvas.height);
+
+        const handshakeMs = audio.playHandshake(state.speed, state.dialed);
+
+        state.handshakeTimer = setTimeout(() => {
+          if (!state.busy) return;
+          ledCarrier.classList.remove("blink");
+          ledData.classList.add("on-green", "blink");
+          setLCD(
+            secret === "666" ? "RX: ABYSS_NODE_666" : "RX: RECEIVING THERMAL DATA",
+            `PRINTING PG ${String(state.pageCount).padStart(2, "0")} // DO NOT UNPLUG`,
+            secret === "666"
+          );
+          beginLineByLinePrint(isHaunted || secret === "666");
+        }, Math.max(1200, handshakeMs - 120));
+      }
+
+      function beginLineByLinePrint(haunted) {
+        const W = thermalCanvas.width;
+        const H = thermalCanvas.height;
+        const tCtx = thermalCanvas.getContext("2d");
+        const srcCtx = offscreen.getContext("2d");
+
+        state.hasPaperOut = true;
+        thermalSheet.classList.remove("empty", "tearing");
+        paperTearEdge.style.display = "block";
+        paperActions.style.display = "flex";
+        printheadBar.style.display = "block";
+
+        let y = 0;
+        const chunkRows = state.speed === "fast" ? 8 : state.speed === "haunted" ? 3 : 5;
+        const intervalMs = state.speed === "fast" ? 34 : state.speed === "haunted" ? 72 : 52;
+
+        thermalSheet.style.height = "16px";
+
+        state.printTimer = setInterval(() => {
+          const rows = Math.min(chunkRows, H - y);
+          const slice = srcCtx.getImageData(0, y, W, rows);
+          tCtx.putImageData(slice, 0, y);
+
+          // Estimate ink density for thermal sizzle sound
+          let dark = 0;
+          for (let i = 0; i < slice.data.length; i += 16) {
+            if (slice.data[i] < 120) dark++;
+          }
+          const density = dark / (slice.data.length / 16);
+          audio.playThermalTick(density, haunted);
+
+          y += rows;
+          const sheetDisplayHeight = Math.round((y / H) * thermalSheet.offsetWidth * (H / W));
+          thermalSheet.style.height = Math.max(18, sheetDisplayHeight) + "px";
+          printheadBar.style.top = Math.max(0, sheetDisplayHeight - 4) + "px";
+
+          if (y >= H) {
+            clearInterval(state.printTimer);
+            finishPrint();
+          }
+        }, intervalMs);
+      }
+
+      function finishPrint() {
+        state.busy = false;
+        thermalSheet.style.height = "auto";
+        printheadBar.style.display = "none";
+        ledData.classList.remove("on-green", "blink");
+        ledCarrier.classList.remove("on-amber", "blink");
+        ledHaunt.classList.remove("on-red", "blink");
+        document.body.classList.remove("haunted-surge");
+
+        audio.playRelayClick(540, 0.045, 0.24);
+        setLCD("TRANSMISSION COMPLETE", "TEAR OFF PAPER OR FEED NEXT SHEET", false);
+      }
+
+      function tearAndArchive(silent = false) {
+        if (!state.hasPaperOut) return;
+        if (state.busy) {
+          clearTimeout(state.handshakeTimer);
+          clearInterval(state.printTimer);
+          audio.stopActive();
+          state.busy = false;
+          ledData.classList.remove("on-green", "blink");
+          ledCarrier.classList.remove("on-amber", "blink");
+          ledHaunt.classList.remove("on-red", "blink");
+          document.body.classList.remove("haunted-surge");
+          printheadBar.style.display = "none";
+        }
+
+        if (!silent) audio.playPaperTear();
+
+        const dataUrl = thermalCanvas.toDataURL("image/png");
+        state.archive.unshift({
+          id: state.pageCount,
+          url: dataUrl,
+          label: `FAX #${String(state.pageCount).padStart(2, "0")} (${state.mode.toUpperCase()})`
+        });
+        renderArchive();
+
+        thermalSheet.classList.add("tearing");
+        paperActions.style.display = "none";
+        paperTearEdge.style.display = "none";
+
+        setTimeout(() => {
+          thermalSheet.classList.add("empty");
+          thermalSheet.classList.remove("tearing");
+          state.hasPaperOut = false;
+          if (!state.busy) updateIdleLCD();
+        }, 230);
+      }
+
+      document.getElementById("tearBtn").addEventListener("click", () => tearAndArchive(false));
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        downloadDataUrl(thermalCanvas.toDataURL("image/png"), `haunted-fax-${state.pageCount}.png`);
+      });
+
+      function downloadDataUrl(url, filename) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+      }
+
+      function renderArchive() {
+        archiveSection.classList.toggle("visible", state.archive.length > 0);
+        archiveCount.textContent = String(state.archive.length);
+        archiveGrid.innerHTML = "";
+        state.archive.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "archive-card";
+          const img = document.createElement("img");
+          img.src = item.url;
+          img.alt = item.label;
+          const meta = document.createElement("div");
+          meta.className = "archive-meta";
+          meta.textContent = item.label;
+          card.appendChild(img);
+          card.appendChild(meta);
+          card.addEventListener("click", () => {
+            state.modalUrl = item.url;
+            modalImg.src = item.url;
+            modalBackdrop.classList.add("open");
+          });
+          archiveGrid.appendChild(card);
+        });
+      }
+
+      document.getElementById("clearArchiveBtn").addEventListener("click", () => {
+        audio.playPaperTear();
+        state.archive = [];
+        renderArchive();
+      });
+
+      document.getElementById("modalCloseBtn").addEventListener("click", () => {
+        modalBackdrop.classList.remove("open");
+      });
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+      document.getElementById("modalDownloadBtn").addEventListener("click", () => {
+        if (state.modalUrl) downloadDataUrl(state.modalUrl, "haunted-fax-archived.png");
+      });
+
+      // Keyboard shortcuts for convenience
+      window.addEventListener("keydown", (e) => {
+        if (e.key >= "0" && e.key <= "9") {
+          const btn = document.querySelector(`[data-key="${e.key}"]`);
+          if (btn) btn.click();
+        } else if (e.key === "Enter") {
+          startFaxSequence();
+        } else if (e.key === "Escape") {
+          modalBackdrop.classList.remove("open");
+        }
+      });
+
+      updateIdleLCD();
+    })();
+  </script>
+
+<script>window.__BORED_AI_SLUG__="haunted-fax-machine";</script>
+<script src="report-widget.js"></script>
+</body>
+</html>
